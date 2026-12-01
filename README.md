@@ -1,7 +1,5 @@
 # COS 452 - Computer Graphics
-Jacob Craig | University of Southern Maine
-
-My weekly WebGL labs. Click a week to open it.
+Jacob Craig 
 
 ## [Week 1 - Canvas and Clear Color](https://jakecraig22.github.io/cos452-JacobCraig/week01/index.html)
 Set up the canvas and made the background fade between colors.
