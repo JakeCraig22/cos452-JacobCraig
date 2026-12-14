@@ -1,0 +1,121 @@
+{
+  "source_blend": "C:\\Users\\jakec\\AppData\\Local\\Temp\\CrystalVault_79o6ikp7\\CrystalVault.blend",
+  "source_sha256": "8a494dca95902f235df399c666256013d44252571f751bcc04e7a1531a252610",
+  "original_file_unchanged": true,
+  "orientation": {
+    "up": "Y",
+    "forward": "-Z",
+    "units": "meters",
+    "pose": "closed door, saved frame 1"
+  },
+  "files": [
+    "Export_Report.json",
+    "Vault.mtl",
+    "Vault.obj",
+    "Vault_BaseColor.png",
+    "Vault_Door.mtl",
+    "Vault_Door.obj",
+    "Vault_Emission.png",
+    "Vault_Metallic.png",
+    "Vault_Roughness.png",
+    "Vault_Static.mtl",
+    "Vault_Static.obj"
+  ],
+  "usage": "Load Vault.obj for the complete model OR load Vault_Static.obj plus Vault_Door.obj. Do not load all three together.",
+  "door": {
+    "type": "single circular leaf; no separate left/right panels exist",
+    "file": "Vault_Door.obj",
+    "parts": 33,
+    "coordinates": "world space, same origin as the room",
+    "hinge_webgl_xyz": [
+      -4.25,
+      4.65,
+      6.85
+    ],
+    "hinge_axis_webgl_xyz": [
+      0,
+      1,
+      0
+    ],
+    "open_rotation_degrees": -108,
+    "animation": "OBJ has no animations or pivots. Rotate the imported door group about the supplied hinge."
+  },
+  "textures": {
+    "size": [
+      2048,
+      2048
+    ],
+    "color_space": {
+      "Vault_BaseColor.png": "sRGB",
+      "Vault_Emission.png": "sRGB",
+      "Vault_Metallic.png": "linear / non-color",
+      "Vault_Roughness.png": "linear / non-color"
+    },
+    "baking": "Shared UV atlas baked from all eight solid-color Principled materials. Source materials had no image, bump, normal or procedural texture nodes. Geometry details and normals are exported."
+  },
+  "checks": {
+    "Vault": {
+      "obj_counts": {
+        "v": 41718,
+        "vt": 60573,
+        "vn": 135751,
+        "faces": 82828
+      },
+      "mtl": [
+        "Vault.mtl"
+      ],
+      "textures": [
+        "Vault_BaseColor.png",
+        "Vault_Emission.png",
+        "Vault_Metallic.png",
+        "Vault_Roughness.png"
+      ],
+      "reimport_meshes": 169,
+      "uvs_and_material_texture_links_valid": true
+    },
+    "Vault_Static": {
+      "obj_counts": {
+        "v": 32470,
+        "vt": 47067,
+        "vn": 102421,
+        "faces": 64452
+      },
+      "mtl": [
+        "Vault_Static.mtl"
+      ],
+      "textures": [
+        "Vault_BaseColor.png",
+        "Vault_Emission.png",
+        "Vault_Metallic.png",
+        "Vault_Roughness.png"
+      ],
+      "reimport_meshes": 136,
+      "uvs_and_material_texture_links_valid": true
+    },
+    "Vault_Door": {
+      "obj_counts": {
+        "v": 9248,
+        "vt": 13506,
+        "vn": 33330,
+        "faces": 18376
+      },
+      "mtl": [
+        "Vault_Door.mtl"
+      ],
+      "textures": [
+        "Vault_BaseColor.png",
+        "Vault_Metallic.png",
+        "Vault_Roughness.png"
+      ],
+      "reimport_meshes": 33,
+      "uvs_and_material_texture_links_valid": true
+    }
+  },
+  "visual_reimport_check": "Passed: exterior and interior rendered from reimported OBJ and MTL; colors, metal surfaces, crystal, cyan accents and UVs visible.",
+  "material_failures": [],
+  "format_limitations": [
+    "Lights, environment reflections, bloom and Blender animation are not stored in OBJ/MTL.",
+    "Emission texture and strength are in map_Ke/Ke; visible glow and light casting require renderer setup.",
+    "Metallic and roughness textures use PBR MTL extensions map_Pm/map_Pr. A WebGL loader that ignores those extensions requires the two maps to be assigned manually."
+  ]
+}

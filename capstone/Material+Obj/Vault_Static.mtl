@@ -1,0 +1,133 @@
+# Blender 5.2.0 LTS MTL File: 'CrystalVault.blend'
+# www.blender.org
+
+newmtl Vault_architectural_panels
+Kd 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 3
+Ps 0.000000
+Pc 0.000000
+Pcr 0.030000
+aniso 0.000000
+anisor 0.000000
+map_Kd Vault_BaseColor.png
+map_Pm Vault_Metallic.png
+map_Pr Vault_Roughness.png
+
+newmtl Vault_brushed_titanium
+Kd 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 3
+Ps 0.000000
+Pc 0.000000
+Pcr 0.030000
+aniso 0.000000
+anisor 0.000000
+map_Kd Vault_BaseColor.png
+map_Pm Vault_Metallic.png
+map_Pr Vault_Roughness.png
+
+newmtl Vault_charcoal_steel
+Kd 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 3
+Ps 0.000000
+Pc 0.000000
+Pcr 0.030000
+aniso 0.000000
+anisor 0.000000
+map_Kd Vault_BaseColor.png
+map_Pm Vault_Metallic.png
+map_Pr Vault_Roughness.png
+
+newmtl Vault_crystal_facets
+Kd 1.000000 1.000000 1.000000
+Ke 0.650000 0.650000 0.650000
+Ks 0.500000 0.500000 0.500000
+Ni 1.500000
+d 1.000000
+illum 3
+Ps 0.000000
+Pc 0.000000
+Pcr 0.030000
+aniso 0.000000
+anisor 0.000000
+map_Kd Vault_BaseColor.png
+map_Pm Vault_Metallic.png
+map_Pr Vault_Roughness.png
+map_Ke Vault_Emission.png
+
+newmtl Vault_cyan_light
+Kd 1.000000 1.000000 1.000000
+Ke 4.000000 4.000000 4.000000
+Ks 0.500000 0.500000 0.500000
+Ni 1.500000
+d 1.000000
+illum 3
+Ps 0.000000
+Pc 0.000000
+Pcr 0.030000
+aniso 0.000000
+anisor 0.000000
+map_Kd Vault_BaseColor.png
+map_Pm Vault_Metallic.png
+map_Pr Vault_Roughness.png
+map_Ke Vault_Emission.png
+
+newmtl Vault_pale_facets
+Kd 1.000000 1.000000 1.000000
+Ke 0.800000 0.800000 0.800000
+Ks 0.500000 0.500000 0.500000
+Ni 1.500000
+d 1.000000
+illum 3
+Ps 0.000000
+Pc 0.000000
+Pcr 0.030000
+aniso 0.000000
+anisor 0.000000
+map_Kd Vault_BaseColor.png
+map_Pm Vault_Metallic.png
+map_Pr Vault_Roughness.png
+map_Ke Vault_Emission.png
+
+newmtl Vault_recesses
+Kd 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 3
+Ps 0.000000
+Pc 0.000000
+Pcr 0.030000
+aniso 0.000000
+anisor 0.000000
+map_Kd Vault_BaseColor.png
+map_Pm Vault_Metallic.png
+map_Pr Vault_Roughness.png
+
+newmtl Vault_warm_brass
+Kd 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 3
+Ps 0.000000
+Pc 0.000000
+Pcr 0.030000
+aniso 0.000000
+anisor 0.000000
+map_Kd Vault_BaseColor.png
+map_Pm Vault_Metallic.png
+map_Pr Vault_Roughness.png
