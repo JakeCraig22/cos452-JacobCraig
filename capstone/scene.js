@@ -45,15 +45,19 @@ const fragmentShaderSource = `#version 300 es
   in vec3 worldNormal;
   in vec2 uv;
   uniform vec3 lightPosition;
+  uniform vec3 lightColor;
   uniform vec3 cameraPosition;
   uniform bool useDiffuseMap;
   uniform sampler2D diffuseMap;
   uniform float alpha;
+  uniform float brightness;
   out vec4 outputColor;
 
   void main() {
     vec3 normal = normalize(worldNormal);
-    vec3 lightDirection = normalize(lightPosition - worldPosition);
+    vec3 lightOffset = lightPosition - worldPosition;
+    float lightDistanceSquared = dot(lightOffset, lightOffset);
+    vec3 lightDirection = normalize(lightOffset);
     vec3 viewDirection = normalize(cameraPosition - worldPosition);
     vec3 halfwayDirection = normalize(lightDirection + viewDirection);
     float diffuse = max(dot(normal, lightDirection), 0.0);
@@ -64,8 +68,12 @@ const fragmentShaderSource = `#version 300 es
     float specular = diffuse > 0.0
       ? pow(max(dot(normal, halfwayDirection), 0.0), 32.0) * 0.22
       : 0.0;
-    vec3 lighting = vec3(0.24) + vec3(0.76 * diffuse);
-    outputColor = vec4(baseColor * lighting + specular, alpha);
+    float attenuation = 1.0 / (1.0 + lightDistanceSquared * 0.35);
+    vec3 lighting = vec3(0.24) + lightColor * vec3(0.76 * diffuse * attenuation);
+    outputColor = vec4(
+      (baseColor * lighting + specular * lightColor * attenuation) * brightness,
+      alpha
+    );
   }
 `;
 
@@ -214,10 +222,12 @@ const locations = {
   model: gl.getUniformLocation(program, "modelMatrix"),
   tint: gl.getUniformLocation(program, "tint"),
   light: gl.getUniformLocation(program, "lightPosition"),
+  lightColor: gl.getUniformLocation(program, "lightColor"),
   camera: gl.getUniformLocation(program, "cameraPosition"),
   useMap: gl.getUniformLocation(program, "useDiffuseMap"),
   diffuseMap: gl.getUniformLocation(program, "diffuseMap"),
-  alpha: gl.getUniformLocation(program, "alpha")
+  alpha: gl.getUniformLocation(program, "alpha"),
+  brightness: gl.getUniformLocation(program, "brightness")
 };
 
 // Uploads scene vertex data to a WebGL buffer.
@@ -233,6 +243,16 @@ function createVertexBuffer(data) {
 
 // Scene vertices interleave position, color, normal, and UV attributes.
 const SCENE_VERTEX_STRIDE = 11 * Float32Array.BYTES_PER_ELEMENT;
+const CRYSTAL_FACE_DIRECTIONS = [
+  [1, -1, -1],
+  [-1, -1, 1],
+  [1, 1, -1],
+  [-1, 1, 1],
+  [-1, -1, -1],
+  [1, -1, 1],
+  [-1, 1, -1],
+  [1, 1, 1]
+];
 
 // Connects the scene vertex attributes to the active buffer.
 function bindVertexBuffer(buffer) {
@@ -263,11 +283,12 @@ function bindObjMesh(mesh) {
 }
 
 // Draws each Blender material group with its diffuse color or texture.
-function drawObjMesh(mesh, modelMatrix, viewProjection) {
+function drawObjMesh(mesh, modelMatrix, viewProjection, brightness = 1) {
   bindObjMesh(mesh);
   gl.uniformMatrix4fv(locations.model, false, modelMatrix);
   gl.uniformMatrix4fv(locations.mvp, false, multiply(viewProjection, modelMatrix));
   gl.uniform1f(locations.alpha, 1);
+  gl.uniform1f(locations.brightness, brightness);
 
   for (const group of mesh.groups) {
     gl.uniform3fv(locations.tint, group.material.diffuse);
@@ -286,6 +307,61 @@ function drawObjMesh(mesh, modelMatrix, viewProjection) {
   }
 }
 
+// Draws each of the crystal's eight OBJ triangles with its own model matrix.
+function drawCrystalFaces(mesh, modelMatrix, viewProjection, separation, brightness) {
+  bindObjMesh(mesh);
+  gl.uniform1f(locations.alpha, 1);
+  gl.uniform1f(locations.brightness, brightness);
+
+  let faceIndex = 0;
+  for (const group of mesh.groups) {
+    gl.uniform3fv(locations.tint, group.material.diffuse);
+
+    if (group.diffuseTexture) {
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, group.diffuseTexture);
+      gl.uniform1i(locations.diffuseMap, 0);
+      gl.uniform1i(locations.useMap, 1);
+    } else {
+      gl.uniform1i(locations.useMap, 0);
+    }
+
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, group.indexBuffer);
+    for (let indexOffset = 0; indexOffset < group.indexCount; indexOffset += 3) {
+      const direction = CRYSTAL_FACE_DIRECTIONS[faceIndex];
+      if (!direction) {
+        throw new Error("The crystal mesh contains more than eight triangular faces.");
+      }
+
+      const faceModel = multiply(
+        modelMatrix,
+        translation(
+          direction[0] * separation * 0.7,
+          direction[1] * separation * 0.7,
+          direction[2] * separation * 0.7
+        )
+      );
+      gl.uniformMatrix4fv(locations.model, false, faceModel);
+      gl.uniformMatrix4fv(
+        locations.mvp,
+        false,
+        multiply(viewProjection, faceModel)
+      );
+      gl.drawElements(
+        gl.TRIANGLES,
+        3,
+        gl.UNSIGNED_INT,
+        indexOffset * Uint32Array.BYTES_PER_ELEMENT
+      );
+      faceIndex++;
+    }
+  }
+
+  if (faceIndex !== CRYSTAL_FACE_DIRECTIONS.length) {
+    throw new Error(`Expected eight crystal faces but found ${faceIndex}.`);
+  }
+}
+
 const scannerBuffer = createVertexBuffer(makeScannerCircle());
 const startAngleX = 0.3;
 const startAngleY = -0.55;
@@ -297,7 +373,8 @@ let paused = false;
 let lastPointerX = 0;
 let lastPointerY = 0;
 let crystalAngle = 0;
-let elapsed = 0;
+let ringPhase = 0;
+let surgeElapsed = 3;
 let doorOpen = false;
 let doorAngle = 0;
 let vaultAssets = null;
@@ -308,6 +385,17 @@ const vaultModel = multiply(
   translation(0, -1.6 + 0.7 * vaultScale, 2.35 - 7.07 * vaultScale),
   scaling(vaultScale, vaultScale, vaultScale)
 );
+
+// Eases the faces outward, holds them apart, then brings them back together.
+function crystalFaceSeparation(time) {
+  if (time < 1) {
+    return Math.sin(time * Math.PI / 2);
+  }
+  if (time < 2) {
+    return 1;
+  }
+  return Math.sin((3 - time) * Math.PI / 2);
+}
 
 gl.enable(gl.DEPTH_TEST);
 gl.enable(gl.BLEND);
@@ -338,20 +426,38 @@ function render() {
   gl.useProgram(program);
   gl.uniform3f(locations.camera, 0, 0, cameraDistance);
   gl.uniform1i(locations.useMap, 0);
+  const surgePulse = surgeElapsed < 3
+    ? Math.sin(Math.PI * surgeElapsed / 3)
+    : 0;
+  const redAmount = surgePulse > 0 && Math.sin(surgeElapsed * Math.PI * 4) > 0
+    ? surgePulse
+    : 0;
+  gl.uniform3f(
+    locations.lightColor,
+    1,
+    1 - redAmount * 0.9,
+    1 - redAmount * 0.9
+  );
 
   if (!vaultAssets) {
     return;
   }
 
   const vaultWorld = multiply(viewRotation, vaultModel);
-  const lightPosition = transformPoint(vaultWorld, [0, 4.5, 0]);
+  const lightPosition = transformPoint(vaultWorld, [0, 3.75, 0]);
   gl.uniform3fv(locations.light, lightPosition);
-  const ringOffset = Math.sin(elapsed * 0.75) * 1.2;
+  const ringOffset = Math.sin(ringPhase) * 1.2;
   const staticRingModel = multiply(vaultWorld, translation(0, ringOffset, 0));
   const rotatingCrystalModel = multiply(vaultWorld, rotationY(crystalAngle));
 
   drawObjMesh(vaultAssets.staticMesh, vaultWorld, viewProjection);
-  drawObjMesh(vaultAssets.crystalMesh, rotatingCrystalModel, viewProjection);
+  drawCrystalFaces(
+    vaultAssets.crystalMesh,
+    rotatingCrystalModel,
+    viewProjection,
+    crystalFaceSeparation(surgeElapsed),
+    1 + surgePulse * 0.5
+  );
 
   const doorHinge = [-4.3, 4.65, 7.3275];
   // Translate to the hinge, rotate around it, then translate back.
@@ -366,7 +472,16 @@ function render() {
   drawObjMesh(vaultAssets.doorMesh, doorModel, viewProjection);
 
   gl.uniform1i(locations.useMap, 0);
-  gl.uniform3f(locations.tint, 0.12, 0.85, 0.9);
+  const scannerRed = surgeElapsed < 3
+    ? surgePulse * (0.2 + 0.8 * (Math.sin(surgeElapsed * Math.PI * 2) + 1) / 2)
+    : 0;
+  const scannerBlue = 1 - surgePulse;
+  gl.uniform3f(
+    locations.tint,
+    0.12 * scannerBlue + scannerRed,
+    0.85 * scannerBlue + scannerRed * 0.035,
+    0.9 * scannerBlue + scannerRed * 0.035
+  );
   gl.uniform1f(locations.alpha, 0.85);
   bindVertexBuffer(scannerBuffer);
 
@@ -440,8 +555,18 @@ function resetView() {
   zoom = 1;
 }
 
-// Handles reset, door, and pause keys once per press.
+// Handles repeatable zoom keys and one-shot scene controls.
 window.addEventListener("keydown", (event) => {
+  if (event.key === "+") {
+    zoom = Math.min(2, zoom + 0.08);
+    event.preventDefault();
+    return;
+  } else if (event.key === "-") {
+    zoom = Math.max(0.5, zoom - 0.08);
+    event.preventDefault();
+    return;
+  }
+
   if (event.repeat) {
     return;
   }
@@ -452,6 +577,8 @@ window.addEventListener("keydown", (event) => {
   } else if (event.key.toLowerCase() === "d") {
     doorOpen = !doorOpen;
     event.preventDefault();
+  } else if (event.key === "e" || event.key === "E") {
+    surgeElapsed = 0;
   } else if (event.code === "Space") {
     paused = !paused;
     event.preventDefault();
@@ -466,8 +593,17 @@ function animate(time) {
   lastTime = time;
 
   if (!paused) {
-    elapsed += deltaTime;
     crystalAngle += deltaTime * 0.55;
+    if (surgeElapsed < 3) {
+      surgeElapsed += deltaTime;
+      if (surgeElapsed > 3) {
+        surgeElapsed = 3;
+      }
+    }
+    const surgePulse = surgeElapsed < 3
+      ? Math.sin(Math.PI * surgeElapsed / 3)
+      : 0;
+    ringPhase += deltaTime * (0.75 + surgePulse * 9);
 
     const doorTarget = doorOpen ? -1.25 : 0;
     doorAngle += (doorTarget - doorAngle) * Math.min(1, deltaTime * 5);

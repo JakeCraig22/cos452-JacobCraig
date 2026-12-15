@@ -1,3 +1,4 @@
+// Uploads typed vertex data to a WebGL array buffer.
 function createArrayBuffer(gl, data, path) {
   const buffer = gl.createBuffer();
   if (!buffer) {
@@ -8,6 +9,7 @@ function createArrayBuffer(gl, data, path) {
   return buffer;
 }
 
+// Fetches an asset file and returns its text content.
 async function fetchText(path) {
   const response = await fetch(path);
   if (!response.ok) {
@@ -25,6 +27,7 @@ const ringObjGroups = new Set([
 ]);
 const animatedObjGroups = new Set([...crystalObjGroups, ...ringObjGroups]);
 
+// Keeps the shared OBJ vertex tables while selecting named Blender groups.
 function selectObjGroups(objText, selectedGroups, includeSelected) {
   let includeCurrentGroup = false;
   // Keep the shared vertex tables and select only the named Blender object groups.
@@ -41,9 +44,10 @@ function selectObjGroups(objText, selectedGroups, includeSelected) {
   }).join("\n");
 }
 
+// Parses an OBJ and its materials, then uploads its geometry to WebGL.
 function createObjMesh(gl, objLoader, meshText, materialText, objPath, mtlPath) {
   const mesh = new objLoader.Mesh(meshText);
-  // The local loader uses diffuse values and maps
+  // The local loader supports diffuse values and maps, but not these PBR directives.
   const supportedMtl = materialText
     .split(/\r?\n/)
     .filter((line) => {
@@ -93,11 +97,13 @@ function createObjMesh(gl, objLoader, meshText, materialText, objPath, mtlPath) 
   };
 }
 
+// Fetches an OBJ and its material file before building the mesh.
 async function loadObjAsset(gl, objLoader, objPath, mtlPath) {
   const [objText, mtlText] = await Promise.all([fetchText(objPath), fetchText(mtlPath)]);
   return createObjMesh(gl, objLoader, objText, mtlText, objPath, mtlPath);
 }
 
+// Loads an image.
 function loadImage(url) {
   return new Promise((resolve, reject) => {
     const image = new Image();
@@ -111,6 +117,7 @@ function loadImage(url) {
   });
 }
 
+// Uploads an image and configures it for use as a WebGL texture.
 async function loadTexture(gl, url) {
   const image = await loadImage(url);
   const texture = gl.createTexture();
@@ -129,6 +136,7 @@ async function loadTexture(gl, url) {
   return texture;
 }
 
+// Loads the vault, door, crystal, and ring meshes and their textures.
 export async function loadVaultAssets(gl, objLoader) {
   const [staticObjText, staticMtlText, doorMesh] = await Promise.all([
     fetchText("Material+Obj/Vault_Static.obj"),
