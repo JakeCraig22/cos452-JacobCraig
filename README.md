@@ -36,3 +36,11 @@ Added shiny highlights and made the light move around the cube, with lighting th
 
 ## [Week 12 - Animation and Interaction](https://jakecraig22.github.io/cos452-JacobCraig/week12/index.html)
 Made the cube rotate with arrow keys and pointer dragging. Space pauses the automatic spin, and movement uses delta time.
+
+## [Week 13 - Blending and Transparency](https://jakecraig22.github.io/cos452-JacobCraig/week13/index.html)
+
+Layered transparent colored squares and added a partly transparent lit cube. Changed alpha and depth writing to see how overlapping objects blend.
+
+## [Capstone - Containment Chamber](https://jakecraig22.github.io/cos452-JacobCraig/capstone/)
+
+Built a textured, lit vault from Blender models. The door opens, a scanner ring moves around the crystal, and pressing E triggers a surge that separates the crystal's faces. Added mouse controls, zoom, pause, and reset.
